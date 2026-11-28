@@ -250,10 +250,12 @@ mod tests {
             std::fs::read_to_string(target.join("remote.lua")).expect("lua"),
             "remote.lua"
         );
-        // The settings are this RVP's: its port and token file, no token.
+        // The settings are this RVP's: its port and token file (with `/`
+        // on Windows too), no token.
+        let file = token.to_string_lossy().replace('\\', "/");
         assert_eq!(
             std::fs::read_to_string(target.join(SETTINGS)).expect("settings"),
-            format!("port: 48940\ntoken: \ntoken_file: {}\n", token.display())
+            format!("port: 48940\ntoken: \ntoken_file: {file}\n")
         );
         // Again over its own copy: the remote's files are new, the user's
         // other files stay.
