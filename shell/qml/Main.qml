@@ -82,6 +82,18 @@ Window {
     property bool closing: false
     property bool pointerIdle: false
     readonly property bool isFullscreen: visibility === Window.FullScreen
+    // Whether this window's menus and tooltips are drawn in it rather than
+    // in windows of their own. A window drawn with OpenGL that covers its
+    // screen gets the screen to itself from Windows' drivers, and a popup
+    // window over it took that back each time it showed: the screen
+    // blinked and the window's thread stood still for up to a second (the
+    // owner, 2026-11-28: the context menu in fullscreen, 71 frames
+    // dropped in two seconds). Drawn in the window, a popup changes
+    // nothing there. A native video window (Direct3D 11, Vulkan) would
+    // cover popups drawn in the window, so with it they stay windows.
+    readonly property bool coversScreen: screen !== null && x <= screen.virtualX && y <= screen.virtualY
+        && x + width >= screen.virtualX + screen.width && y + height >= screen.virtualY + screen.height
+    readonly property bool popupsInside: !Tools.native_video && (isFullscreen || coversScreen)
 
     Player {
         id: player
@@ -2752,6 +2764,34 @@ Window {
             if (!full && Date.now() - t.stepStarted < 3000)
                 break
             Tools.grab(t.outDir, "fullscreen")
+            if (root.isFullscreen) {
+                // The menus and tooltips are drawn in the window now, unless
+                // the video is a native window (popupsInside); a menu asked
+                // for while another RVP window is in use stays a window, so
+                // the menu's part follows the window's activity. (Xvfb with
+                // no window manager keeps the window's size in fullscreen.)
+                menuLoader.active = true
+                const menu = menuLoader.item.build("context")
+                tipLoader.active = true
+                const popupWindows = () => JSON.parse(Tools.windows_json())
+                    .filter(window => window.popup && window.visible).length
+                const before = popupWindows()
+                menu.popup(20, 20)
+                const shown = menu.visible
+                const after = popupWindows()
+                menu.close()
+                // The steps' own clicks are not a menu's.
+                menuLoader.item.closedAt = 0
+                const inside = menuLoader.item.inside
+                t.check("fullscreen_popups_in_the_window", root.popupsInside === !Tools.native_video
+                            && inside === (root.popupsInside && root.active)
+                            && tipLoader.item.inside === root.popupsInside
+                            && shown && (after === before) === inside,
+                        "popups inside " + root.popupsInside + ", menu " + inside + " (shown " + shown
+                            + ", popup windows " + before + " then " + after + "), tooltip "
+                            + tipLoader.item.inside + ", window active " + root.active)
+                menu.destroy()
+            }
             if (full && player.has_skin) {
                 // The bar under the pointer shows on a black backdrop, and
                 // the video keeps the screen as PotPlayer's does; with
@@ -2949,6 +2989,15 @@ Window {
             const commands = root.countCommands(context)
             t.check("context_menu_builds", count > 15 && commands > 100,
                     count + " top items in " + ms + " ms, " + commands + " commands")
+            // A window that leaves part of its screen free has its menus in
+            // windows of their own (in fullscreen, case 20, they are drawn
+            // in it).
+            if (root.coversScreen)
+                t.check("menu_in_a_window_of_its_own", true,
+                        "SKIPPED: the window covers its screen (" + root.width + "x" + root.height + ")")
+            else
+                t.check("menu_in_a_window_of_its_own", !root.popupsInside && !menuLoader.item.inside,
+                        "popups inside " + root.popupsInside + ", menu inside " + menuLoader.item.inside)
             const listCount = menuLoader.item.build("playlist").count
             t.check("playlist_menu_builds", listCount > 5 && root.countCommands(list) > 15,
                     listCount + " top items, " + root.countCommands(list) + " commands")

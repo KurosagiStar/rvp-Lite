@@ -7,6 +7,10 @@
 // tree at once held the GUI thread long enough to drop video frames).
 // Skins > Context Menu Style (M14): the system's own menus, the skin's
 // colours or dark ones, a transparency and a size (Player.menu_look_json).
+// A menu is a window of its own, but while the main window covers its
+// screen (Main.qml's popupsInside) it is drawn in the main window, and
+// the system's menus give way to Qt's: a window over a fullscreen OpenGL
+// window made the screen blink.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -24,7 +28,11 @@ Item {
     property real closedAt: 0
     // How the menus look, read as one opens.
     property var look: ({})
-    readonly property bool nativeMenus: look.native === true
+    // Whether the menu built last is drawn in the main window (set as it
+    // is built, for all its submenus): the main window covers its screen
+    // and is the one in use, not the control panel or a skin's window.
+    property bool inside: false
+    readonly property bool nativeMenus: look.native === true && !inside
     // The colours RVP draws with: the skin's style, or dark ones while the
     // system is dark; none keeps Qt's style.
     readonly property var colors: look.colors ? look.colors
@@ -132,7 +140,7 @@ Item {
         id: menuComponent
         Menu {
             id: submenu
-            popupType: holder.nativeMenus ? Popup.Native : Popup.Window
+            popupType: holder.nativeMenus ? Popup.Native : holder.inside ? Popup.Item : Popup.Window
             opacity: holder.look.opacity > 0 ? holder.look.opacity : 1
             font.pointSize: holder.basePoint * (holder.look.scale > 0 ? holder.look.scale : 1)
             // Qt's Menu keeps its background's width (200 pixels) whatever
@@ -189,7 +197,7 @@ Item {
         id: styledMenuComponent
         Menu {
             id: styledMenu
-            popupType: Popup.Window
+            popupType: holder.inside ? Popup.Item : Popup.Window
             opacity: holder.look.opacity > 0 ? holder.look.opacity : 1
             font.pointSize: holder.basePoint * (holder.look.scale > 0 ? holder.look.scale : 1)
             width: {
@@ -276,6 +284,7 @@ Item {
                                 + " (implicit " + Math.round(menu.implicitHeight) + "), list "
                                 + (list ? Math.round(list.height) + " of " + Math.round(list.contentHeight) : "none")
                                 + ", insets " + menu.topInset + "/" + menu.bottomInset
+                                + (holder.inside ? ", in the main window" : "")
                                 + ", window " + (shown ? Math.round(shown.x) + "," + Math.round(shown.y) + " "
                                                  + Math.round(shown.width) + "x" + Math.round(shown.height) : "none")
                                 + ", menu at " + Math.round(menu.x) + "," + Math.round(menu.y)
@@ -297,6 +306,8 @@ Item {
             holder.current.close()
             holder.current.destroy()
         }
+        const window = holder.Window.window
+        holder.inside = window !== null && window.popupsInside === true && holder.Window.active
         holder.look = look !== undefined ? look : JSON.parse(holder.player.menu_look_json())
         const styled = holder.colors !== null && !holder.nativeMenus
         const menu = (styled ? styledMenuComponent : menuComponent).createObject(holder)

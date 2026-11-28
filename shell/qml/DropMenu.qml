@@ -18,7 +18,10 @@ Item {
 
     Menu {
         id: menu
-        popupType: Popup.Window
+        // In the main window while it covers its screen (Main.qml's
+        // popupsInside), else a window of its own.
+        popupType: holder.Window.window !== null && holder.Window.window.popupsInside === true
+            ? Popup.Item : Popup.Window
         MenuItem {
             text: qsTr("Play")
             onTriggered: holder.player.drop_choice(0, holder.paths)

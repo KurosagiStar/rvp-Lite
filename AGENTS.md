@@ -473,7 +473,11 @@ smoothing for users without SVP, after a study of the engines.
 - Every action is one row of `ACTIONS` (`crates/app/src/action.rs`): its
   settings name, PotPlayer's menu text, numeric IDs and skin `CmdID`s.
   Menus are built from that table and R1's trees (`crates/app/src/menu.rs`)
-  as JSON each time one opens (`shell/qml/Menus.qml`). After changing the
+  as JSON each time one opens (`shell/qml/Menus.qml`). Menus and tooltips
+  are windows of their own, but drawn in the main window while it covers
+  its screen and the video is not a native window (`Main.qml`'s
+  `popupsInside`): a popup window over a fullscreen OpenGL window made
+  Windows' screen blink. After changing the
   table or `crates/app/src/coverage.rs`, rewrite `docs/coverage/` with
   `RVP_BLESS=1 cargo test -p rvp-app --test coverage` (with the skin
   present for `blackspace.md`).
