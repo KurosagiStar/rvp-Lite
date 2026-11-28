@@ -49,11 +49,12 @@ time.
   Windows; fixed on 2026-11-18 (the language's own UI font first). Look
   at Chinese once on Windows 11, where the controls' font is Segoe UI
   Variable.
-- **The context menu's last item on Windows**: in the tour's grab on the
-  host (2026-11-18, a 1440-pixel screen) About lies under the menu's
-  frame, as in the VM's grabs before menus were capped to the screen: a
-  flaw of the menu in Qt's FluentWinUI3 style, not of the cap. Look at
-  it on the screen and find where the frame's height comes from.
+- **Menus over fullscreen on Windows** (2026-11-28, 74034b1): while the
+  window covers its screen, the menus and tooltips are drawn in it
+  (`popupsInside`), as popup windows over a fullscreen OpenGL window
+  made the screen blink. Checked by the self-test on Linux; the owner's
+  look at it on the host is owed. The settings window, the control panel
+  and the file dialogs are still windows of their own over fullscreen.
 - **SVP and a second window** (2026-11-18): SVP attached to the first
   window only after the second (`--svp-second`) had closed, 174 s later.
 - The repository is public since 2026-11-18 with its history rewritten
@@ -61,14 +62,17 @@ time.
   Ubuntu boot, the kit's copies) must be cloned again; the private
   original is `woffko/rvp-private`. Kit runs set `RVP_KIT_LABEL`
   (`ubuntu-boot`, `ubuntu-vm`) for their reports' names.
-- The second alpha, v0.1.0-alpha.2 (45ae990, 2026-11-21), is the newest
+- The third alpha, v0.1.0-alpha.3 (3671ee3, 2026-11-28), is the newest
   pre-release on the repository's Releases page: the Windows installer
   and portable ZIP built in WSL with the libmpv of the release
   `libmpv-20261029` (which CI's Windows jobs build and test with too),
   the Linux AppImage and .deb from CI at that commit, and
   SHA256SUMS.txt. Before it went out: `cargo xtask ci`, GitHub's CI, the
-  Windows VM's checks (the installer's `m8-all.ps1` on the release's own
-  file) and the kit's `m18` on the Ubuntu VM.
+  Windows VM's `m3`, `m18` and `m8` (the installer's `m8-all.ps1` on the
+  release's own file) and the kit's `m2build` and `m18` on the Ubuntu VM
+  (`m18` again on its own: right after `m2build` the VM took 86 s to
+  show the first frame, and a check timed out). The second alpha,
+  v0.1.0-alpha.2 (45ae990, 2026-11-21), was made the same way.
 - The first alpha, v0.1.0-alpha.1 (792c29f), keeps its Linux AppImage
   and .deb. Its Windows installer and portable ZIP were withdrawn on
   2026-11-21: they were packaged with an older libmpv build than the one
