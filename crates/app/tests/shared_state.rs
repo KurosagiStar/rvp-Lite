@@ -169,6 +169,11 @@ fn the_last_save_wins_for_an_album_changed_in_both() {
     one.library_mut().insert(0, None, &[path("one")]);
     let films = album_index(&one, "Films");
     one.library_mut().insert(films, None, &[path("sequel")]);
+    // Each library writes in the background as it changes: the first one's
+    // write lands before the second one's changes, or which save is the
+    // last depends on the two writers' threads (GitHub's Windows job had
+    // the first one's last).
+    one.library().flush().expect("one saved");
     two.library_mut().insert(0, None, &[path("two")]);
     two.library_mut().add_album("Series");
     // Selection, scrolling and playback marks in an album the other edited
