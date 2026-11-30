@@ -114,6 +114,9 @@ properties! {
     OsdMarginTop = "osd-dimensions/mt", Int;
     OsdMarginRight = "osd-dimensions/mr", Int;
     OsdMarginBottom = "osd-dimensions/mb", Int;
+    // mpv's sound devices (JSON), which change as devices come and go:
+    // the audio track comes back with a device (rvp_app::audio::output).
+    AudioDeviceList = "audio-device-list", Text;
 }
 
 impl PropertyId {

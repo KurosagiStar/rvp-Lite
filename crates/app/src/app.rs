@@ -463,6 +463,8 @@ pub struct App {
     pub(crate) shown_skin: crate::skins::ShownSkin,
     /// The file that plays has no video (the audio skin mode).
     pub(crate) audio_only: bool,
+    /// The audio track mpv dropped when the last sound device went.
+    pub(crate) audio_output: crate::audio::output::Watch,
 }
 
 impl App {
@@ -597,6 +599,7 @@ impl App {
             skin_override: crate::skins::SkinOverride::Off,
             shown_skin: crate::skins::ShownSkin::default(),
             audio_only: false,
+            audio_output: crate::audio::output::Watch::default(),
         };
         app.shown_skin = crate::skins::ShownSkin::new(app.settings.skin.clone());
         app.start_picture();
@@ -2061,6 +2064,7 @@ impl App {
             match event {
                 EngineEvent::StartFile => {
                     self.smoothing.start_file();
+                    self.audio_output.start_file();
                     self.tracking = Tracking::Loading;
                     self.next_random_logo();
                     self.seek_bar = None;
@@ -2173,6 +2177,7 @@ impl App {
         }
 
         self.follow_second(engine, &events, now);
+        requests.extend(self.watch_audio_output(engine, changes, now));
         self.track_position(engine, now, &mut requests);
         if changes.contains(PropertyId::TimePos) {
             self.capture_tick(&mut requests);

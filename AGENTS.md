@@ -255,6 +255,12 @@ smoothing for users without SVP, after a study of the engines.
   Audio Stretching puts rubberband (`pitch-scale`) in `@rvptempo`'s place.
   A response is written without a flush (the window's thread writes it)
   and one whose length is not what its frames make is written again.
+- When the last sound device goes (a USB DAC switched off while the
+  monitor's speakers sleep), mpv fails to open any, drops the audio track
+  and stays silent after a device comes back, until the next file:
+  `crates/app/src/audio/output.rs` keeps the track it dropped within
+  `NEAR` of a change of mpv's `audio-device-list` (observed) and selects
+  it again once the list names a device.
 - The second audio device (`crates/app/src/audio/second.rs`) is a second
   core that follows the main one; it is started after the main core (so
   ffmpeg's log stays with the main core) and its chain has

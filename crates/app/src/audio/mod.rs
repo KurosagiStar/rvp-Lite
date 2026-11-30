@@ -8,6 +8,8 @@
 //!   (Freeverb's reverb, the virtual speakers' head model).
 //! * [`commands`] carries out the Audio menu's commands.
 //! * [`second`] plays the same sound on a second device.
+//! * [`output`] takes the audio track back when a sound device comes back
+//!   after the last one went.
 //!
 //! The settings here are `settings.json`'s `audio` object; the speakers,
 //! the equalizer and the normalizer keep their own places.
@@ -15,6 +17,7 @@
 pub mod chain;
 pub mod commands;
 pub mod dsp;
+pub mod output;
 pub mod second;
 
 use std::path::PathBuf;

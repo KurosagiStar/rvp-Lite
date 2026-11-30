@@ -103,6 +103,27 @@ fn loading_fills_the_model() {
     assert_eq!(model.text(PropertyId::MediaTitle), Some("RVP fixture 60 s"));
 }
 
+/// The sound devices come as mpv's JSON, "auto" first: RVP reads them to
+/// take the audio track back when a device comes back
+/// (`rvp_app::audio::output`).
+#[test]
+fn the_sound_devices_come_as_json() {
+    let mut player = Player::new();
+    player.wait("devices", |model, _| {
+        model.text(PropertyId::AudioDeviceList).is_some()
+    });
+    let list = player
+        .model
+        .text(PropertyId::AudioDeviceList)
+        .unwrap_or_default();
+    let devices: serde_json::Value = serde_json::from_str(list).expect("JSON");
+    assert_eq!(
+        devices.get(0).and_then(|first| first.get("name")),
+        Some(&serde_json::Value::from("auto")),
+        "{list}"
+    );
+}
+
 #[test]
 fn a_held_file_waits_before_its_first_frame() {
     let mut player = Player::new();
