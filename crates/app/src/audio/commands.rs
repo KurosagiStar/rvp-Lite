@@ -1014,27 +1014,49 @@ impl App {
         }
     }
 
-    /// The sound device's loss and return (`crate::audio::output`): mpv's
-    /// device list first, as a list that changed just before a dropped
-    /// track makes the drop the device's.
+    /// The sound device's loss and return (`crate::audio::output`). While a
+    /// track waits for a device, the device list is read every
+    /// `output::RETRY` (a rare read on the window's thread, besides mpv's
+    /// own change of the list).
     pub(crate) fn watch_audio_output(
         &mut self,
         engine: &Engine,
         changes: rvp_engine::Changes,
         now: Instant,
     ) -> Option<UiRequest> {
-        use crate::audio::output::{Output, has_device};
+        use crate::audio::output::{Audio, Output, has_device};
         let mut found = Vec::new();
-        if changes.contains(PropertyId::AudioDeviceList) {
-            let listed = self
-                .model
-                .text(PropertyId::AudioDeviceList)
-                .is_some_and(has_device);
-            found.extend(self.audio_output.devices(listed, now));
+        if changes.any(&[
+            PropertyId::CurrentAudio,
+            PropertyId::Aid,
+            PropertyId::CurrentAo,
+        ]) {
+            let audio = Audio {
+                playing: self.model.int(PropertyId::CurrentAudio),
+                asked: self.model.int(PropertyId::Aid),
+                output: self.model.text(PropertyId::CurrentAo),
+                path: self.model.loaded_path(),
+            };
+            found.extend(self.audio_output.audio(audio, now));
         }
-        if changes.contains(PropertyId::Aid) {
-            let aid = self.model.int(PropertyId::Aid);
-            found.extend(self.audio_output.track(aid, self.model.media_loaded(), now));
+        let listed = if changes.contains(PropertyId::AudioDeviceList) {
+            Some(
+                self.model
+                    .text(PropertyId::AudioDeviceList)
+                    .is_some_and(has_device),
+            )
+        } else if self.audio_output.due(now) {
+            Some(
+                engine
+                    .get_text("audio-device-list")
+                    .is_some_and(|list| has_device(&list)),
+            )
+        } else {
+            None
+        };
+        if let Some(listed) = listed {
+            let path = self.model.loaded_path();
+            found.extend(self.audio_output.devices(listed, path, now));
         }
         let mut notice = None;
         for output in found {
@@ -1042,18 +1064,18 @@ impl App {
                 Output::Lost => {
                     crate::log::report(
                         crate::log::Level::Warning,
-                        "audio: no sound device is left; the sound comes back with one",
+                        "audio: the sound device went and no other opened; \
+                         the sound comes back with a device",
                     );
                     notice = Some(UiRequest::Osd("Audio: no sound device".to_owned()));
                 }
-                Output::Back(track) if self.model.media_loaded() => {
+                Output::Back(track) => {
                     crate::log::report(
                         crate::log::Level::Info,
                         &format!("audio: a sound device is back; audio track {track} again"),
                     );
                     drop(engine.set_text("aid", &track.to_string()));
                 }
-                Output::Back(_) => {}
             }
         }
         notice

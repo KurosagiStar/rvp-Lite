@@ -114,9 +114,12 @@ properties! {
     OsdMarginTop = "osd-dimensions/mt", Int;
     OsdMarginRight = "osd-dimensions/mr", Int;
     OsdMarginBottom = "osd-dimensions/mb", Int;
-    // mpv's sound devices (JSON), which change as devices come and go:
-    // the audio track comes back with a device (rvp_app::audio::output).
+    // mpv's sound devices (JSON), which change as devices come and go, and
+    // the audio track that plays: mpv drops it without changing `aid` when
+    // no output opens, and it comes back with a device
+    // (rvp_app::audio::output). The change set holds 64 properties.
     AudioDeviceList = "audio-device-list", Text;
+    CurrentAudio = "current-tracks/audio/id", Int;
 }
 
 impl PropertyId {
@@ -279,6 +282,15 @@ mod tests {
             None
         );
         assert!(PropertyId::ALL.len() <= 64, "Changes is a 64-bit set");
+    }
+
+    #[test]
+    fn every_property_has_a_bit_in_the_change_set() {
+        assert!(
+            PropertyId::ALL.len() <= 64,
+            "{} properties",
+            PropertyId::ALL.len()
+        );
     }
 
     #[test]

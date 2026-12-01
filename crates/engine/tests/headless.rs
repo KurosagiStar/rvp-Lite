@@ -103,6 +103,42 @@ fn loading_fills_the_model() {
     assert_eq!(model.text(PropertyId::MediaTitle), Some("RVP fixture 60 s"));
 }
 
+/// An output that cannot open (here a file in a missing folder; on a
+/// desktop the last sound device gone) drops the audio track without
+/// changing `aid`, while the track that plays and the output go; asking
+/// for the track again once an output opens brings it back
+/// (`rvp_app::audio::output`).
+#[test]
+fn a_failed_output_drops_the_track_but_not_aid() {
+    let mut player = Player::new();
+    player.load(LONG);
+    player.wait("audio plays", |model, _| {
+        model.int(PropertyId::CurrentAudio) == Some(1)
+            && model.text(PropertyId::CurrentAo).is_some()
+    });
+    let missing = std::env::temp_dir()
+        .join(format!("rvp-no-folder-{}", std::process::id()))
+        .join("out.wav");
+    let engine = &player.engine;
+    engine
+        .set_text("ao-pcm-file", &missing.display().to_string())
+        .expect("file");
+    engine.set_text("ao", "pcm").expect("ao");
+    engine.command("ao-reload", &[]).expect("reload");
+    player.wait("the track dropped", |model, _| {
+        model.int(PropertyId::CurrentAudio).is_none()
+    });
+    assert_eq!(player.model.int(PropertyId::Aid), Some(1));
+    assert_eq!(player.model.text(PropertyId::CurrentAo), None);
+    assert_eq!(player.engine.get_text("aid").as_deref(), Some("no"));
+    player.engine.set_text("ao", "null").expect("ao");
+    player.engine.set_text("aid", "1").expect("aid");
+    player.wait("audio again", |model, _| {
+        model.int(PropertyId::CurrentAudio) == Some(1)
+            && model.text(PropertyId::CurrentAo) == Some("null")
+    });
+}
+
 /// The sound devices come as mpv's JSON, "auto" first: RVP reads them to
 /// take the audio track back when a device comes back
 /// (`rvp_app::audio::output`).

@@ -1,98 +1,116 @@
 //! The sound device going and coming back. mpv follows the system's
-//! default device while one is left, but when the last one goes (a USB
-//! DAC switched off while the monitor's speakers sleep) it fails to open
-//! any, deselects the audio track ("Audio: no audio") and stays silent
-//! when a device comes back, until the next file (the owner's log of
-//! 2026-11-29: the DAC went, the output moved to the monitor, the monitor
-//! went a minute later, and the DAC's return the next day brought no
-//! sound back). RVP keeps the track mpv dropped then and selects it
-//! again when mpv's device list (`audio-device-list`) names a device.
+//! default device while one is left, but when the last one goes it fails
+//! to open any and drops the audio track, and it stays silent when a
+//! device comes back, until the next file. The owner's log of 2026-12-01:
+//! the USB DAC went and the sound moved to the monitor's HDMI, the
+//! monitor's device went five minutes later, and its return a minute after
+//! that brought no sound back.
 //!
-//! A track that goes for another reason (an on-screen controller's "no
-//! audio") is not the device's: a drop counts as the device's loss only
-//! within [`NEAR`] of a change of the device list, before or after it,
-//! as mpv's failed reopening and the list's change come within
-//! milliseconds of each other in either order.
+//! mpv drops the track without changing `aid`: the option still names the
+//! track, while `current-tracks/audio/id` and `current-ao` go (checked
+//! with an output that cannot open, `tests/headless.rs` in rvp-engine). A
+//! track turned off by the user or an on-screen controller changes `aid`
+//! too, so that one stays off. RVP keeps the dropped track and selects it
+//! again once mpv's `audio-device-list` names a device: when the list
+//! changes, and every [`RETRY`] while it waits, as no list change from
+//! Windows' libmpv was seen yet.
 
 use std::time::{Duration, Instant};
 
-/// How close to a change of the device list a dropped track is the
-/// device's loss.
-pub const NEAR: Duration = Duration::from_secs(2);
+/// How often the device list is read while a track waits for a device.
+pub const RETRY: Duration = Duration::from_secs(2);
 
 /// What the watch found.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Output {
-    /// The track went with the last device: the sound comes back with a
+    /// The track went with the output: the sound comes back with a
     /// device.
     Lost,
     /// A device is listed again: select this track again.
     Back(i64),
 }
 
-/// The audio track mpv dropped.
-#[derive(Debug, Clone, Copy)]
-struct Dropped {
+/// The track mpv dropped, in which file, and when the device list was last
+/// read for it.
+#[derive(Debug, Clone)]
+struct Lost {
     track: i64,
-    at: Instant,
-    /// Whether it went with the device (a change of the list came near
-    /// it); latched.
-    lost: bool,
+    path: String,
+    looked: Instant,
 }
 
-/// Follows mpv's audio track and device list for one file.
+/// Follows mpv's audio track, output and device list.
 #[derive(Debug, Default)]
 pub struct Watch {
-    /// The audio track that plays (mpv's `aid`), while one does.
-    playing: Option<i64>,
-    dropped: Option<Dropped>,
-    /// When the device list last changed.
-    changed: Option<Instant>,
+    lost: Option<Lost>,
+}
+
+/// mpv's audio state as observed.
+#[derive(Debug, Clone, Copy)]
+pub struct Audio<'a> {
+    /// The track that plays (`current-tracks/audio/id`).
+    pub playing: Option<i64>,
+    /// The track asked for (`aid`; `None` when audio is off).
+    pub asked: Option<i64>,
+    /// The output (`current-ao`).
+    pub output: Option<&'a str>,
+    /// The file loaded.
+    pub path: Option<&'a str>,
 }
 
 impl Watch {
     /// A new file: its own tracks.
     pub fn start_file(&mut self) {
-        self.playing = None;
-        self.dropped = None;
+        self.lost = None;
     }
 
-    /// mpv's audio track changed to `aid` (`None`: none plays) while
-    /// `loaded` says whether a file is loaded.
-    pub fn track(&mut self, aid: Option<i64>, loaded: bool, now: Instant) -> Option<Output> {
-        if let Some(id) = aid.filter(|id| *id > 0) {
-            self.playing = Some(id);
-            self.dropped = None;
+    /// mpv's audio state changed.
+    pub fn audio(&mut self, audio: Audio<'_>, now: Instant) -> Option<Output> {
+        let asked = audio.asked.filter(|track| *track > 0);
+        if audio.playing.is_some() || asked.is_none() {
+            // It plays, or the user turned it off.
+            self.lost = None;
             return None;
         }
-        let track = self.playing.take()?;
-        if !loaded {
+        let (Some(track), None, Some(path)) = (asked, audio.output, audio.path) else {
+            return None;
+        };
+        if self.lost.is_some() {
             return None;
         }
-        let lost = self
-            .changed
-            .is_some_and(|changed| now.saturating_duration_since(changed) <= NEAR);
-        self.dropped = Some(Dropped {
+        self.lost = Some(Lost {
             track,
-            at: now,
-            lost,
+            path: path.to_owned(),
+            looked: now,
         });
-        lost.then_some(Output::Lost)
+        Some(Output::Lost)
     }
 
-    /// mpv's device list changed; `listed` says whether it names a
-    /// device.
-    pub fn devices(&mut self, listed: bool, now: Instant) -> Option<Output> {
-        self.changed = Some(now);
-        let dropped = self.dropped.as_mut()?;
-        let newly = !dropped.lost && now.saturating_duration_since(dropped.at) <= NEAR;
-        dropped.lost |= newly;
-        if dropped.lost && listed {
-            let track = dropped.track;
-            self.dropped = None;
-            return Some(Output::Back(track));
+    /// Whether to read the device list now: a track waits, and the list
+    /// was last read [`RETRY`] ago.
+    #[must_use]
+    pub fn due(&self, now: Instant) -> bool {
+        self.lost
+            .as_ref()
+            .is_some_and(|lost| now.saturating_duration_since(lost.looked) >= RETRY)
+    }
+
+    /// The device list was read: `listed` says whether it names a device,
+    /// `path` is the file loaded now.
+    pub fn devices(&mut self, listed: bool, path: Option<&str>, now: Instant) -> Option<Output> {
+        let lost = self.lost.as_mut()?;
+        lost.looked = now;
+        if path != Some(lost.path.as_str()) {
+            // Its file is gone.
+            self.lost = None;
+            return None;
         }
-        newly.then_some(Output::Lost)
+        if !listed {
+            return None;
+        }
+        let track = lost.track;
+        self.lost = None;
+        Some(Output::Back(track))
     }
 }
 
@@ -115,83 +133,94 @@ pub fn has_device(list: &str) -> bool {
 mod tests {
     use super::*;
 
+    const FILE: &str = "/films/one.mkv";
+
     fn at(start: Instant, millis: u64) -> Instant {
         start + Duration::from_millis(millis)
+    }
+
+    fn audio(playing: Option<i64>, asked: Option<i64>, output: Option<&str>) -> Audio<'_> {
+        Audio {
+            playing,
+            asked,
+            output,
+            path: Some(FILE),
+        }
     }
 
     #[test]
     fn the_track_comes_back_with_a_device() {
         let start = Instant::now();
         let mut watch = Watch::default();
-        assert_eq!(watch.track(Some(2), true, start), None);
-        // The last device goes: the list changes, then mpv drops the track.
-        assert_eq!(watch.devices(false, at(start, 1000)), None);
-        assert_eq!(watch.track(None, true, at(start, 1050)), Some(Output::Lost));
-        // More changes with nothing listed keep it lost, hours later too.
-        assert_eq!(watch.devices(false, at(start, 1100)), None);
-        assert_eq!(watch.devices(false, at(start, 3_600_000)), None);
         assert_eq!(
-            watch.devices(true, at(start, 7_200_000)),
+            watch.audio(audio(Some(2), Some(2), Some("wasapi")), start),
+            None
+        );
+        // The output goes first, then the track, while `aid` stays.
+        assert_eq!(
+            watch.audio(audio(Some(2), Some(2), None), at(start, 10)),
+            None
+        );
+        assert_eq!(
+            watch.audio(audio(None, Some(2), None), at(start, 20)),
+            Some(Output::Lost)
+        );
+        assert_eq!(watch.audio(audio(None, Some(2), None), at(start, 30)), None);
+        assert!(!watch.due(at(start, 1000)));
+        assert!(watch.due(at(start, 2020)));
+        assert_eq!(watch.devices(false, Some(FILE), at(start, 2020)), None);
+        assert!(!watch.due(at(start, 3000)));
+        assert_eq!(
+            watch.devices(true, Some(FILE), at(start, 70_000)),
             Some(Output::Back(2))
         );
-        // Once taken back, nothing is left to give.
-        assert_eq!(watch.devices(true, at(start, 7_200_100)), None);
+        assert!(!watch.due(at(start, 80_000)));
+        assert_eq!(watch.devices(true, Some(FILE), at(start, 80_000)), None);
     }
 
     #[test]
-    fn a_drop_before_the_lists_change_is_the_devices_too() {
+    fn a_track_the_user_turns_off_stays_off() {
         let start = Instant::now();
         let mut watch = Watch::default();
-        watch.track(Some(1), true, start);
-        assert_eq!(watch.track(None, true, at(start, 5000)), None);
-        assert_eq!(watch.devices(false, at(start, 5040)), Some(Output::Lost));
+        watch.audio(audio(Some(1), Some(1), Some("wasapi")), start);
+        assert_eq!(watch.audio(audio(None, None, None), at(start, 10)), None);
+        assert!(!watch.due(at(start, 5000)));
+        assert_eq!(watch.devices(true, Some(FILE), at(start, 5000)), None);
+        // Seen in two steps: the track first, `aid` after it.
+        watch.audio(audio(Some(1), Some(1), Some("wasapi")), at(start, 6000));
+        watch.audio(audio(None, Some(1), None), at(start, 6010));
+        assert_eq!(watch.audio(audio(None, None, None), at(start, 6020)), None);
+        assert_eq!(watch.devices(true, Some(FILE), at(start, 9000)), None);
+    }
+
+    #[test]
+    fn an_output_that_stays_is_no_loss() {
+        let start = Instant::now();
+        let mut watch = Watch::default();
+        watch.audio(audio(Some(1), Some(1), Some("wasapi")), start);
+        // The end of a file: the track goes, the output stays.
         assert_eq!(
-            watch.devices(true, at(start, 60_000)),
-            Some(Output::Back(1))
+            watch.audio(audio(None, Some(1), Some("wasapi")), at(start, 10)),
+            None
         );
+        assert!(!watch.due(at(start, 5000)));
     }
 
     #[test]
-    fn a_device_that_does_not_open_is_tried_at_the_next_change() {
+    fn a_new_file_or_another_file_forgets_the_track() {
         let start = Instant::now();
         let mut watch = Watch::default();
-        watch.track(Some(3), true, start);
-        watch.devices(false, at(start, 1000));
-        watch.track(None, true, at(start, 1010));
-        assert_eq!(watch.devices(true, at(start, 9000)), Some(Output::Back(3)));
-        // mpv took the track but could not open the device.
-        assert_eq!(watch.track(Some(3), true, at(start, 9010)), None);
-        assert_eq!(watch.track(None, true, at(start, 9020)), Some(Output::Lost));
-        assert_eq!(
-            watch.devices(true, at(start, 20_000)),
-            Some(Output::Back(3))
-        );
-    }
-
-    #[test]
-    fn a_track_dropped_away_from_any_change_stays_off() {
-        let start = Instant::now();
-        let mut watch = Watch::default();
-        watch.devices(true, start);
-        watch.track(Some(1), true, at(start, 10_000));
-        // An on-screen controller's "no audio".
-        assert_eq!(watch.track(None, true, at(start, 20_000)), None);
-        assert_eq!(watch.devices(true, at(start, 30_000)), None);
-    }
-
-    #[test]
-    fn a_new_file_or_no_file_forgets_the_track() {
-        let start = Instant::now();
-        let mut watch = Watch::default();
-        watch.track(Some(1), true, start);
-        watch.devices(false, at(start, 1000));
-        watch.track(None, true, at(start, 1001));
+        watch.audio(audio(None, Some(1), None), start);
         watch.start_file();
-        assert_eq!(watch.devices(true, at(start, 5000)), None);
-        // A file that ends takes its track along.
-        watch.track(Some(2), true, at(start, 6000));
-        assert_eq!(watch.track(None, false, at(start, 6001)), None);
-        assert_eq!(watch.devices(true, at(start, 6002)), None);
+        assert!(!watch.due(at(start, 5000)));
+        watch.audio(audio(None, Some(1), None), at(start, 6000));
+        assert_eq!(
+            watch.devices(true, Some("/films/two.mkv"), at(start, 9000)),
+            None
+        );
+        assert!(!watch.due(at(start, 20_000)));
+        watch.audio(audio(None, Some(1), None), at(start, 21_000));
+        assert_eq!(watch.devices(true, None, at(start, 24_000)), None);
     }
 
     #[test]
