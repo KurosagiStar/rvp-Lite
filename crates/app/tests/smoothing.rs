@@ -163,6 +163,17 @@ fn mvtools_doubles_the_frames_and_puts_the_square_halfway() {
     );
     assert_eq!(labels(&engine), ["rvpsmooth"]);
     assert!(app.effective_hwdec().ends_with("copy") || app.effective_hwdec() == "no");
+    // The script takes the source at its own 24 frames a second: it is
+    // written before mpv knows `container-fps`, from the demuxer's track,
+    // and 24000/1001 there left the picture 0.1 % behind the sound.
+    let script = dir
+        .join("vapoursynth")
+        .join(format!("rvp-smooth-{}.vpy", std::process::id()));
+    let text = std::fs::read_to_string(&script).expect("the script");
+    assert!(
+        text.contains("clip = core.std.AssumeFPS(video_in, fpsnum=24, fpsden=1)\n"),
+        "{text}"
+    );
     // Paused where the square moves right (frames 12 to 17 of the source:
     // 8 pixels a frame), then one output frame at a time.
     engine.set_pause(true).expect("pause");

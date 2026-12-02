@@ -1017,6 +1017,9 @@ pub(crate) struct Smoothing {
     /// When the sign that playback runs is due after mpv got its filters
     /// again without a seek (`App::smoothing_sign_tick`).
     sign_due: std::cell::Cell<Option<Instant>>,
+    /// The source's rate the script was written with last
+    /// (`App::smoothing_source_check`).
+    script_source: std::cell::Cell<Option<(u64, u64)>>,
     /// The watch over the filter in force (`App::smoothing_watch`).
     watch: FilterWatch,
     /// The watch over a steady frame a second the output drops
@@ -1530,12 +1533,7 @@ impl App {
         if engine == Engine::FrucVulkan {
             return Ok(());
         }
-        let source = rational(
-            self.model
-                .double(PropertyId::ContainerFps)
-                .filter(|fps| *fps > 0.0)
-                .unwrap_or(24000.0 / 1001.0),
-        );
+        let source = self.smoothing_source();
         let folder = self.tensorrt_folder();
         let files = Files {
             rife: self.smoothing.runtime.rife_files(),
@@ -1569,7 +1567,48 @@ impl App {
             )
             .as_bytes(),
         )
-        .map_err(|error| format!("{}: {error}", path.display()))
+        .map_err(|error| format!("{}: {error}", path.display()))?;
+        self.smoothing.script_source.set(Some(source));
+        Ok(())
+    }
+
+    /// The source's rate as the script takes it: mpv's `container-fps`
+    /// once known, the demuxer's track before it (the script is written
+    /// while mpv holds the file before its first frame, when
+    /// `container-fps` is not there yet), else NTSC film's.
+    fn smoothing_source(&self) -> (u64, u64) {
+        let fps = self.smoothing_facts().source_fps;
+        rational(if fps > 0.0 { fps } else { 24000.0 / 1001.0 })
+    }
+
+    /// mpv told a source rate other than the one the script was written
+    /// with: the script again, and a seek to where playback is, at which
+    /// mpv loads it (it loads the script at every start and seek). The
+    /// script counts the source's frames at its rate, so a 24 fps file
+    /// taken for 24000/1001 left the picture 0.1 % behind the sound, two
+    /// seconds after 36 minutes (the owner, 2026-12-02; the script took
+    /// the fallback rate while `container-fps` was not there yet).
+    fn smoothing_source_check(&mut self, engine: &Mpv) {
+        let Some(written) = self.smoothing.script_source.get() else {
+            return;
+        };
+        let source = self.smoothing_source();
+        if source == written {
+            return;
+        }
+        crate::log::report(
+            crate::log::Level::Info,
+            &format!(
+                "smoothing: the source runs at {}/{} fps, the script took {}/{}: written again",
+                source.0, source.1, written.0, written.1
+            ),
+        );
+        match self.write_smoothing_script() {
+            Ok(()) => self.resync_audio(engine),
+            Err(error) => {
+                crate::log::report(crate::log::Level::Warning, &format!("smoothing: {error}"));
+            }
+        }
     }
 
     /// Asks mpv to hold each file before its first frame while smoothing
@@ -1632,6 +1671,9 @@ impl App {
         let plan = self.smoothing_plan();
         self.apply_seek_framedrop(engine, &plan);
         if self.smoothing.applied.as_ref() == Some(&plan) {
+            if matches!(plan, Plan::Filter { .. }) {
+                self.smoothing_source_check(engine);
+            }
             return None;
         }
         let blend = plan == Plan::Blend;
