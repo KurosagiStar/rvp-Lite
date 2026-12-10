@@ -36,7 +36,7 @@ Item {
     // The colours RVP draws with: the skin's style, or dark ones while the
     // system is dark; none keeps Qt's style.
     readonly property var colors: look.colors ? look.colors
-        : look.dark === true && Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
+        : Qt.styleHints.colorScheme === Qt.ColorScheme.Dark
           ? { back: "#262628", border: "#3c3c40", text: "#ececf0", selectedText: "#ffffff",
               selectedBack: "#3a5f96", dimText: "#7c7c84", line: "#46464c" }
           : null

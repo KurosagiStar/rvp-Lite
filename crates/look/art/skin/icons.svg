@@ -107,6 +107,14 @@
     <symbol id="icon-reset" viewBox="0 0 24 24">
       <path d="M18.5 12 A6.5 6.5 0 1 1 16.6 7.4 M17.2 4 V7.9 H13.3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
+    <symbol id="icon-repeat" viewBox="0 0 24 24">
+      <path d="M17 5 L20 8 L17 11 M4 11 V9.5 C4 8.7 4.7 8 5.5 8 H19.5 M7 19 L4 16 L7 13 M20 13 V14.5 C20 15.3 19.3 16 18.5 16 H4.5"
+            fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-shuffle" viewBox="0 0 24 24">
+      <path d="M16 4 L20 7.5 L16 11 M16 13 L20 16.5 L16 20 M4 7.5 H8 L15.5 16.5 H19.5 M4 16.5 H8 L10.2 13.8 M13.3 10.2 L15.5 7.5 H19.5"
+            fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
     <symbol id="icon-align-left" viewBox="0 0 24 24">
       <path d="M5 7.5 H19 M5 12 H13 M5 16.5 H16" fill="none" stroke="currentColor" stroke-linecap="round"/>
     </symbol>

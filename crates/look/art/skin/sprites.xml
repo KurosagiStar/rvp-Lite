@@ -66,7 +66,6 @@
     <sprite name="grip-close" kind="button" style="grip" width="6" height="56"/>
 
     <sprite name="c-title" kind="swatch" color="#C9C6C1"/>
-    <sprite name="c-info" kind="swatch" color="label"/>
 
     <sprite name="btn-aspect" kind="button" style="flat" width="28" height="22" icon="aspect" icon-size="16"/>
     <sprite name="btn-logo" kind="button" style="logo" height="20" logo-height="15"/>
@@ -82,12 +81,6 @@
     <sprite name="vol-thumb" kind="thumb" shape="circle" width="12" height="12" color="#F4F1EC" ring="accent"/>
     <sprite name="btn-mute" kind="button" style="flat" width="22" height="20" icon="volume" icon-on="mute" icon-size="16"/>
 
-    <sprite name="file-types" kind="cells" style="badge" width="30" height="12" size="6" color="text-dim" border="#454A52" items="DVD,CAM,CAP,ATV,DTV,ASF,MKV,REAL,MP4,OGG,AVI,MPG,ETC,UCC,TS"/>
-    <sprite name="audio-codecs" kind="cells" style="badge" width="34" height="12" size="6" color="text-dim" border="#454A52" items="MP3,MP2,AC3,DTS,WMA,OGG,AAC,COOK,TTA,FLAC,WV,PCM,ADPCM"/>
-    <sprite name="digits-tiny" kind="digits" width="7" height="10" size="8" stroke="1" color="#A6A9AF"/>
-    <sprite name="cap-kbps" kind="caption" text="KBPS" height="10" size="6" color="text-faint"/>
-    <sprite name="cap-ch" kind="caption" text="CH" height="10" size="6" color="text-faint"/>
-    <sprite name="cap-hz" kind="caption" text="HZ" height="10" size="6" color="text-faint"/>
     <sprite name="digits-time" kind="digits" width="12" height="22" size="16" stroke="1.8" color="text"/>
     <sprite name="digits-time-alt" kind="digits" width="12" height="22" size="16" stroke="1.8" color="amber"/>
     <sprite name="time-minus" kind="caption" text="-" height="22" size="16" stroke="1.8" color="amber"/>
@@ -99,13 +92,11 @@
     <sprite name="btn-pause" kind="button" style="play" width="48" height="48" icon="pause" icon-size="20"/>
     <sprite name="btn-prev" kind="button" style="round" width="36" height="36" icon="previous" icon-size="18"/>
     <sprite name="btn-next" kind="button" style="round" width="36" height="36" icon="next" icon-size="18"/>
-    <sprite name="btn-audio" kind="button" style="round" width="36" height="36" icon="audio" icon-size="18"/>
-    <sprite name="btn-subtitles" kind="button" style="round" width="36" height="36" icon="subtitles" icon-size="18"/>
+    <sprite name="btn-audio" kind="button" style="toggle" width="56" height="24" text="AUDIO" size="8"/>
+    <sprite name="btn-repeat" kind="button" style="round" width="36" height="36" icon="repeat" icon-size="18"/>
+    <sprite name="btn-shuffle" kind="button" style="round" width="36" height="36" icon="shuffle" icon-size="18"/>
+    <sprite name="btn-subtitles" kind="button" style="toggle" width="56" height="24" text="SUBS" size="8"/>
     <sprite name="btn-playlist" kind="button" style="round" width="36" height="36" icon="playlist" icon-size="18"/>
-    <sprite name="t-info" kind="button" style="toggle" width="52" height="16" text="INFO" size="7"/>
-    <sprite name="t-eq" kind="button" style="toggle" width="52" height="16" text="EQ" size="7"/>
-    <sprite name="t-video" kind="button" style="toggle" width="52" height="16" text="VIDEO" size="7"/>
-    <sprite name="t-panel" kind="button" style="toggle" width="52" height="16" text="PANEL" size="7"/>
 
     <sprite name="cap-brightness" kind="caption" text="BRIGHTNESS" height="10" size="6" color="label"/>
     <sprite name="cap-contrast" kind="caption" text="CONTRAST" height="10" size="6" color="label"/>

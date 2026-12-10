@@ -54,9 +54,6 @@ VIAddVersionKey "LegalCopyright" "GPL-3.0-or-later"
 !define MUI_ICON "${SOURCE}\rvp.ico"
 !define MUI_UNICON "${SOURCE}\rvp.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\rvp.exe"
-; The components page shows only when there is a choice: Unified Remote
-; is installed.
-!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipComponents
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -131,6 +128,9 @@ Section "RVP" SecMain
     ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
     WriteRegDWORD HKCU "${UNINSTALL_KEY}" "EstimatedSize" $0
 
+SectionEnd
+
+Section "Associate video and audio files" SecAssoc
     ; RVP as an application that opens these types, for "Open with" and
     ; Default apps; no type's default changes.
     WriteRegStr HKCU "${APP_KEY}\Capabilities" "ApplicationName" "RVP"
@@ -189,12 +189,6 @@ Function .onInit
         SectionSetFlags ${SecRemote} 0
         SectionSetText ${SecRemote} ""
     remote_found:
-FunctionEnd
-
-Function SkipComponents
-    SectionGetText ${SecRemote} $0
-    StrCmp $0 "" 0 +2
-        Abort
 FunctionEnd
 
 Function un.onInit

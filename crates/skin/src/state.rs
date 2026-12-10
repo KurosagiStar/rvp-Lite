@@ -46,7 +46,7 @@ impl Default for UiState {
             fullscreen: false,
             media_loaded: false,
             playing: false,
-            playlist_attached: true,
+            playlist_attached: false,
             current_page: 0,
             flags: BTreeSet::new(),
             values: BTreeMap::new(),

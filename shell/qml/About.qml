@@ -10,9 +10,53 @@ Item {
     required property Player player
     readonly property alias dialog: aboutDialog
 
+    property string updateStatus: ""
+    property string downloadUrl: ""
+
     function ask() {
         aboutText.text = holder.player.about_text()
+        updateStatus = ""
+        downloadUrl = ""
         aboutDialog.open()
+    }
+
+    function checkUpdates() {
+        updateStatus = qsTr("Checking for updates...")
+        downloadUrl = ""
+        const xhr = new XMLHttpRequest()
+        xhr.open("GET", "https://api.github.com/repos/KurosagiStar/rvp-Lite/releases/latest")
+        xhr.setRequestHeader("Accept", "application/vnd.github+json")
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.DONE)
+                return
+            if (xhr.status === 200) {
+                try {
+                    const data = JSON.parse(xhr.responseText)
+                    const latest = (data.tag_name || "").replace(/^v/, "")
+                    const current = (aboutText.text.match(/0\.1\.0[^\s\n]*/) || [""])[0]
+                    let assetUrl = data.html_url || "https://github.com/KurosagiStar/rvp-Lite/releases/latest"
+                    if (data.assets) {
+                        for (const a of data.assets) {
+                            if (a.name && a.name.endsWith("-setup.exe")) {
+                                assetUrl = a.browser_download_url
+                                break
+                            }
+                        }
+                    }
+                    if (latest !== "" && latest !== current) {
+                        updateStatus = qsTr("Update available: v%1").arg(latest)
+                        downloadUrl = assetUrl
+                    } else {
+                        updateStatus = qsTr("You are on the latest version.")
+                    }
+                } catch (e) {
+                    updateStatus = qsTr("Could not read release info.")
+                }
+            } else {
+                updateStatus = qsTr("Could not check for updates (HTTP %1).").arg(xhr.status)
+            }
+        }
+        xhr.send()
     }
 
     Dialog {
@@ -49,6 +93,25 @@ Item {
                 Layout.preferredWidth: 360
                 wrapMode: Text.Wrap
                 opacity: 0.7
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Button {
+                    text: qsTr("Check for Updates")
+                    onClicked: holder.checkUpdates()
+                }
+                Button {
+                    visible: holder.downloadUrl !== ""
+                    text: qsTr("Download Update")
+                    onClicked: Qt.openUrlExternally(holder.downloadUrl)
+                }
+            }
+            Label {
+                visible: holder.updateStatus !== ""
+                text: holder.updateStatus
+                Layout.preferredWidth: 360
+                wrapMode: Text.Wrap
             }
         }
     }

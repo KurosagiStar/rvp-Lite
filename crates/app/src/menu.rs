@@ -728,16 +728,86 @@ impl App {
         )
     }
 
-    /// RVP's whole context menu (M14's Context Menu Items lists its top
-    /// level).
+    /// RVP's minimalist context menu.
     #[must_use]
     pub fn full_context_menu(&self, live: &Live) -> Vec<MenuItem> {
-        tidy(
-            context_tree()
-                .iter()
-                .filter_map(|node| self.convert(node, live))
-                .collect(),
-        )
+        let entry = |action: Action| {
+            let (label, shortcut) = self.menu_entry(action);
+            MenuItem {
+                label,
+                shortcut,
+                command: Some(Command::Window(action)),
+                checked: self.checked(action),
+                ..MenuItem::default()
+            }
+        };
+        let mut items = Vec::new();
+        items.extend(MenuItem::submenu(
+            "Open",
+            vec![
+                entry(Action::OpenFiles),
+                entry(Action::OpenFolder),
+                entry(Action::OpenUrl),
+                MenuItem::separator(),
+                entry(Action::LoadExternalAudio),
+                entry(Action::OpenSubtitle),
+            ],
+        ));
+        items.push(MenuItem::separator());
+        items.extend(MenuItem::submenu(
+            "Playback",
+            vec![
+                entry(Action::PlayPause),
+                entry(Action::CloseMedia),
+                MenuItem::separator(),
+                entry(Action::Previous),
+                entry(Action::Next),
+                MenuItem::separator(),
+                entry(Action::RepeatCycle),
+                MenuItem::separator(),
+                entry(Action::Speed(crate::action::Speed::Slower)),
+                entry(Action::Speed(crate::action::Speed::Default)),
+                entry(Action::Speed(crate::action::Speed::Faster)),
+            ],
+        ));
+        let mut audio = self.tracks(live, TrackKind::Audio);
+        audio.push(MenuItem::separator());
+        audio.push(entry(Action::ToggleMute));
+        audio.push(entry(Action::ToggleNormalizer));
+        items.extend(MenuItem::submenu("Audio", audio));
+
+        let mut subs = self.tracks(live, TrackKind::Subtitle);
+        subs.push(MenuItem::separator());
+        subs.push(entry(Action::ToggleSubtitles));
+        subs.push(entry(Action::OpenSubtitle));
+        items.extend(MenuItem::submenu("Subtitles", subs));
+
+        items.extend(MenuItem::submenu(
+            "Video",
+            vec![
+                entry(Action::AspectCycle),
+                MenuItem::separator(),
+                entry(Action::Zoom(crate::action::Zoom::In)),
+                entry(Action::Zoom(crate::action::Zoom::Out)),
+                entry(Action::Zoom(crate::action::Zoom::Reset)),
+                MenuItem::separator(),
+                entry(Action::Rotate(crate::video::Rotation::Cycle)),
+            ],
+        ));
+        items.extend(MenuItem::submenu(
+            "Window",
+            vec![
+                entry(Action::ToggleFullscreen),
+                entry(Action::TogglePlaylist),
+                entry(Action::ControlPanel),
+                entry(Action::OnTopCycle),
+            ],
+        ));
+        items.push(MenuItem::separator());
+        items.push(entry(Action::Preferences));
+        items.push(entry(Action::About));
+        items.push(entry(Action::Exit));
+        tidy(items)
     }
 
     /// A menu file's items (M14's Context Menu Design), as a skin menu's.
@@ -1394,19 +1464,60 @@ impl App {
                 ..MenuItem::default()
             })
             .collect();
-        if kind == TrackKind::Subtitle && !items.is_empty() {
-            let any = live
-                .tracks
-                .iter()
-                .any(|track| track.kind == kind && track.selected);
+        if kind == TrackKind::Subtitle {
+            if items.is_empty() {
+                items.push(MenuItem {
+                    label: "No subtitles".to_owned(),
+                    ..MenuItem::default()
+                });
+            } else {
+                let any = live
+                    .tracks
+                    .iter()
+                    .any(|track| track.kind == kind && track.selected);
+                items.push(MenuItem {
+                    label: "No subtitles".to_owned(),
+                    command: Some(Command::Track(kind, None)),
+                    checked: Some(!any),
+                    ..MenuItem::default()
+                });
+            }
+            items.push(MenuItem::separator());
+            let (label, shortcut) = self.menu_entry(Action::OpenSubtitle);
             items.push(MenuItem {
-                label: "No subtitles".to_owned(),
-                command: Some(Command::Track(kind, None)),
-                checked: Some(!any),
+                label,
+                shortcut,
+                command: Some(Command::Window(Action::OpenSubtitle)),
+                ..MenuItem::default()
+            });
+            items.push(MenuItem {
+                label: "Subtitle Settings...".to_owned(),
+                command: Some(Command::Settings(SettingsPage::Subtitles)),
                 ..MenuItem::default()
             });
         }
-        let _ = self;
+        if kind == TrackKind::Audio {
+            if !items.is_empty() {
+                items.push(MenuItem::separator());
+            }
+            let (label, shortcut) = self.menu_entry(Action::LoadExternalAudio);
+            items.push(MenuItem {
+                label,
+                shortcut,
+                command: Some(Command::Window(Action::LoadExternalAudio)),
+                ..MenuItem::default()
+            });
+            let (sync_label, sync_shortcut) =
+                self.menu_entry(Action::Audio(crate::audio::commands::AudioCommand::SyncDialog));
+            items.push(MenuItem {
+                label: sync_label,
+                shortcut: sync_shortcut,
+                command: Some(Command::Window(Action::Audio(
+                    crate::audio::commands::AudioCommand::SyncDialog,
+                ))),
+                ..MenuItem::default()
+            });
+        }
         items
     }
 

@@ -194,7 +194,7 @@ impl Default for Settings {
             seek_seconds: [5.0, 30.0, 60.0, 300.0],
             volume_step: 1.0,
             remember_positions: true,
-            reopen_last_file: true,
+            reopen_last_file: false,
             fit_window_to_video: true,
             keep_aspect_window: true,
             prevent_screen_saver: true,

@@ -68,6 +68,9 @@ fn main() {
     }
     install_crash_logs(&cli);
     let settings = player::preload_skin();
+    if std::env::var_os("QT_QUICK_CONTROLS_STYLE").is_none() {
+        ffi::bridge::rvp_set_env("QT_QUICK_CONTROLS_STYLE", "Fusion");
+    }
     ffi::bridge::rvp_setup_graphics();
     let mut app = QGuiApplication::new();
     metrics::mark("gui_application_ms");

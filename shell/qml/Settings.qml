@@ -93,23 +93,15 @@ ApplicationWindow {
     // page (General has none yet: M14 brings PotPlayer's general options).
     readonly property var tree: [
         { title: qsTr("General"), page: "general",
-          pages: ["start", "input", "input-options", "skins", "logo", "osc", "visualization", "osd", "dialogs", "playlist"] },
+          pages: ["start", "input", "input-options"] },
         { title: qsTr("Playback"), page: "playback",
-          pages: ["time-jump", "skip", "section-repeat", "scene-browser", "window-size", "fullscreen-mode"] },
-        { title: qsTr("Subtitles"), page: "subtitles", pages: ["subtitle-style", "subtitle-location", "subtitle-sync", "subtitle-browser", "speech"] },
-        { title: qsTr("Device"), page: "devices", pages: [] },
-        { title: qsTr("Filter Control"), page: "decoders", pages: [] },
-        { title: qsTr("Video"), page: "video",
-          pages: ["aspect-ratio", "resize", "extend-crop", "frame-size", "stereo", "shaders", "svp", "smoothing",
-                  "capture"] },
-        { title: qsTr("Association"), page: "association", pages: [] },
-        { title: qsTr("Screen Saver"), page: "screensaver", pages: [] },
-        { title: qsTr("Configuration"), page: "presets", pages: [] },
-        { title: qsTr("Accessibility"), page: "", pages: ["tts", "touch", "xinput"] },
-        { title: qsTr("Remote Control"), page: "remote", pages: [] },
+          pages: ["time-jump", "skip", "window-size", "fullscreen-mode"] },
         { title: qsTr("Audio"), page: "audio",
-          pages: ["audio-volume", "equalizer", "normalizer", "audio-effects", "audio-sync"] },
-        { title: qsTr("Log"), page: "log", pages: [] }
+          pages: ["audio-volume", "equalizer", "normalizer", "audio-sync"] },
+        { title: qsTr("Video"), page: "video",
+          pages: ["aspect-ratio", "resize", "extend-crop"] },
+        { title: qsTr("Subtitles"), page: "subtitles",
+          pages: ["subtitle-style", "subtitle-location", "subtitle-sync"] }
     ]
     // The shown page (an index of `pages`) and the open groups.
     property int current: 0
