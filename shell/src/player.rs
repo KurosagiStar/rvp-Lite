@@ -3156,6 +3156,34 @@ impl qobject::Player {
         ))
     }
 
+    pub(crate) fn check_updates_json(&self) -> QString {
+        let _ = self;
+        let mut cmd = std::process::Command::new("curl");
+        cmd.args([
+            "-sS",
+            "-L",
+            "--max-time",
+            "10",
+            "-H",
+            "Accept: application/vnd.github+json",
+            "-H",
+            "User-Agent: RVP-Lite",
+            "https://api.github.com/repos/KurosagiStar/rvp-Lite/releases/latest",
+        ]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
+        match cmd.output() {
+            Ok(out) if out.status.success() => {
+                QString::from(String::from_utf8_lossy(&out.stdout).as_ref())
+            }
+            _ => QString::from(""),
+        }
+    }
+
     pub(crate) fn mpv_osd(&self, text: &QString, milliseconds: i32) {
         if let Some(core) = self.core() {
             let text = text.to_string();

@@ -503,6 +503,10 @@ pub mod qobject {
         #[qinvokable]
         fn about_text(self: &Self) -> QString;
 
+        /// Fetches the latest GitHub release JSON via system curl.
+        #[qinvokable]
+        fn check_updates_json(self: &Self) -> QString;
+
         /// Playback information over the video (Tab), from the model.
         #[qinvokable]
         fn info_text(self: &Self) -> QString;
