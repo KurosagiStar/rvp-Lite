@@ -11,6 +11,38 @@
             <source>Plays through libmpv and draws PotPlayer's skins; PotPlayer's and SVP's files are read where they are installed.</source>
             <translation>Reproduce con libmpv y dibuja las máscaras de PotPlayer; los archivos de PotPlayer y SVP se leen donde están instalados.</translation>
         </message>
+        <message>
+            <source>Check for Updates</source>
+            <translation>Buscar actualizaciones</translation>
+        </message>
+        <message>
+            <source>Install Update</source>
+            <translation>Instalar actualización</translation>
+        </message>
+        <message>
+            <source>Checking for updates...</source>
+            <translation>Buscando actualizaciones...</translation>
+        </message>
+        <message>
+            <source>Could not check for updates.</source>
+            <translation>No se pudo buscar actualizaciones.</translation>
+        </message>
+        <message>
+            <source>Update available: v%1</source>
+            <translation>Actualización disponible: v%1</translation>
+        </message>
+        <message>
+            <source>You are on the latest version.</source>
+            <translation>Ya estás en la última versión.</translation>
+        </message>
+        <message>
+            <source>Could not read release info.</source>
+            <translation>No se pudo leer la información de la versión.</translation>
+        </message>
+        <message>
+            <source>Downloading and installing update...</source>
+            <translation>Descargando e instalando actualización...</translation>
+        </message>
     </context>
     <context>
         <name>AlbumName</name>

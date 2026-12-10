@@ -3368,5 +3368,33 @@
             <extracomment>Skip's item when the length is minutes and seconds (%1 and %2) (Playback &gt; Skip).</extracomment>
             <translation>Omitir el final (%1 min %2 s)</translation>
         </message>
+        <message>
+            <source>Audio Tracks</source>
+            <translation>Pistas de audio</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Ninguno</translation>
+        </message>
+        <message>
+            <source>Output Mode</source>
+            <translation>Modo de salida</translation>
+        </message>
+        <message>
+            <source>Subtitle Settings...</source>
+            <translation>Ajustes de subtítulos...</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Estéreo</translation>
+        </message>
+        <message>
+            <source>5.1 Surround</source>
+            <translation>5.1 Envolvente</translation>
+        </message>
+        <message>
+            <source>7.1 Surround</source>
+            <translation>7.1 Envolvente</translation>
+        </message>
     </context>
 </TS>

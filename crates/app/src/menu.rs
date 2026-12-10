@@ -1500,7 +1500,7 @@ impl App {
             let mut track_items = std::mem::take(&mut items);
             if track_items.is_empty() {
                 track_items.push(MenuItem {
-                    label: "Ninguno".to_owned(),
+                    label: "None".to_owned(),
                     ..MenuItem::default()
                 });
             }
@@ -1512,7 +1512,7 @@ impl App {
                 command: Some(Command::Window(Action::LoadExternalAudio)),
                 ..MenuItem::default()
             });
-            items.extend(MenuItem::submenu("Pistas de audio", track_items));
+            items.extend(MenuItem::submenu("Audio Tracks", track_items));
             items.push(MenuItem::separator());
             let (sync_label, sync_shortcut) =
                 self.menu_entry(Action::Audio(crate::audio::commands::AudioCommand::SyncDialog));
@@ -1524,7 +1524,7 @@ impl App {
                 ))),
                 ..MenuItem::default()
             });
-            items.extend(MenuItem::submenu("Modo de salida", self.speaker_choices()));
+            items.extend(MenuItem::submenu("Output Mode", self.speaker_choices()));
         }
         items
     }
