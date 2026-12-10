@@ -11,12 +11,22 @@
 ## Differences from upstream RVP
 
 - **Clean bottom bar:** Added **Shuffle** and **Repeat** buttons around the transport controls, rectangular **AUDIO** and **SUBS** buttons with icons + text, and removed technical codec/bitrate/Hz clutter and the `INFO`/`EQ`/`VIDEO`/`PANEL` toggles.
-- **Improved Audio & Subtitle menus:** Audio tracks grouped under **Pistas de audio** (with **Load External Audio...** and `Ninguno` fallback), **Adjust Audio Sync...**, and a simplified **Modo de salida** submenu (`Mono`, `Stereo`, `2.1`, `5.1 Surround`, `7.1 Surround`). Subtitles button always opens the menu even without tracks, with quick access to **Load Subtitle...** and **Subtitle Settings...**.
-- **Minimalist UI & defaults:** Simplified right-click context menu and 5-section Settings window (`General`, `Playback`, `Audio`, `Video`, `Subtitles`). Starts empty (does not auto-reopen last video) with the playlist closed by default.
+- **Improved Audio & Subtitle menus:** Audio tracks grouped under an **Audio Tracks** submenu (with **Load External Audio...** and a `None` fallback), **Adjust Audio Sync...**, and a simplified **Output Mode** submenu (`Mono`, `Stereo`, `2.1`, `5.1 Surround`, `7.1 Surround`). The Subtitles button always opens the menu even without tracks, with quick access to **Load Subtitle...** and **Subtitle Settings...**.
+- **Minimalist UI & defaults:** Simplified right-click context menu and 5-section Settings window (`General`, `Playback`, `Audio`, `Video`, `Subtitles`). Starts empty (does not auto-reopen the last video) with the playlist closed by default.
 - **Full Windows Dark Mode:** Uses Qt `Fusion` style and explicit dark menus so Settings and menus stay dark even after opening native file dialogs.
 - **Installer & Auto-Updater:** Windows NSIS installer with selectable file associations (`Associate video and audio files`) and one-click silent auto-updates from **About → Check for Updates → Install Update**.
 
 Download the latest Windows installer or portable ZIP from [Releases](https://github.com/KurosagiStar/rvp-Lite/releases/latest).
+
+## Diferencias respecto a RVP original (Español)
+
+- **Barra inferior limpia:** Botones de **Aleatorio** y **Repetir** junto a los controles de reproducción, botones rectangulares de **AUDIO** y **SUBS** con ícono + texto, y eliminación de la información técnica de códec/bitrate/Hz y los botones `INFO`/`EQ`/`VIDEO`/`PANEL`.
+- **Menús de Audio y Subtítulos mejorados:** Pistas agrupadas en **Pistas de audio** (con **Cargar audio externo...** y estado `Ninguno`), **Ajustar sincronización de audio...** y submenú simplificado de **Modo de salida** (`Mono`, `Estéreo`, `2.1`, `5.1 Surround`, `7.1 Surround`). El botón de Subtítulos abre siempre el menú aunque no haya pistas, con acceso rápido a **Cargar subtítulo...** y **Ajustes de subtítulos...**.
+- **Interfaz minimalista por defecto:** Menú contextual y ventana de Ajustes reducidos a 5 secciones esenciales (`General`, `Reproducción`, `Audio`, `Video`, `Subtítulos`). Inicia vacío (sin recargar el último video) y con la lista de reproducción cerrada.
+- **Modo oscuro completo en Windows:** Estilo Qt `Fusion` y menús oscuros explícitos para que Ajustes y menús mantengan el tema oscuro incluso tras abrir diálogos nativos de archivos.
+- **Instalador y auto-actualización:** Instalador NSIS para Windows con opción seleccionable para asociar archivos de video/audio y actualización automática silenciosa en un clic desde **Acerca de → Check for Updates → Install Update**.
+
+Descargá el último instalador o ZIP portable para Windows en [Releases](https://github.com/KurosagiStar/rvp-Lite/releases/latest).
 
 ---
 
