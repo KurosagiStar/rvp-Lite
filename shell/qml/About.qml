@@ -96,8 +96,15 @@ Item {
                 }
                 Button {
                     visible: holder.downloadUrl !== ""
-                    text: qsTr("Download Update")
-                    onClicked: Qt.openUrlExternally(holder.downloadUrl)
+                    text: qsTr("Install Update")
+                    onClicked: {
+                        if (holder.player.install_update(holder.downloadUrl)) {
+                            holder.updateStatus = qsTr("Downloading and installing update...")
+                            Qt.quit()
+                        } else {
+                            Qt.openUrlExternally(holder.downloadUrl)
+                        }
+                    }
                 }
             }
             Label {

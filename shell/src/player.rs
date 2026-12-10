@@ -3184,6 +3184,32 @@ impl qobject::Player {
         }
     }
 
+    pub(crate) fn install_update(&self, url: &QString) -> bool {
+        let _ = self;
+        let url = url.to_string();
+        if !url.starts_with("https://github.com/KurosagiStar/rvp-Lite/") {
+            return false;
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            const DETACHED_PROCESS: u32 = 0x0000_0008;
+            let script = format!(
+                "timeout /t 1 /nobreak >nul & curl.exe -sSL -o \"%TEMP%\\rvp-lite-update.exe\" \"{url}\" && \"%TEMP%\\rvp-lite-update.exe\" /S && start \"\" \"%LOCALAPPDATA%\\Programs\\RVP\\rvp.exe\" & del /f /q \"%TEMP%\\rvp-lite-update.exe\""
+            );
+            let mut cmd = std::process::Command::new("cmd.exe");
+            cmd.args(["/C", &script]);
+            cmd.creation_flags(CREATE_NO_WINDOW | DETACHED_PROCESS);
+            cmd.spawn().is_ok()
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = url;
+            false
+        }
+    }
+
     pub(crate) fn mpv_osd(&self, text: &QString, milliseconds: i32) {
         if let Some(core) = self.core() {
             let text = text.to_string();
