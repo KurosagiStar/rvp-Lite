@@ -26,6 +26,7 @@ Item {
         const xhr = new XMLHttpRequest()
         xhr.open("GET", "https://api.github.com/repos/KurosagiStar/rvp-Lite/releases/latest")
         xhr.setRequestHeader("Accept", "application/vnd.github+json")
+        xhr.setRequestHeader("User-Agent", "RVP-Lite")
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE)
                 return
