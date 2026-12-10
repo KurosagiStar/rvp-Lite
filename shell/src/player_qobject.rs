@@ -507,9 +507,17 @@ pub mod qobject {
         #[qinvokable]
         fn check_updates_json(self: &Self) -> QString;
 
-        /// Downloads the NSIS installer from `url`, runs it silently and relaunches RVP.
+        /// Downloads the NSIS installer from `url` in the background.
         #[qinvokable]
-        fn install_update(self: &Self, url: &QString) -> bool;
+        fn start_update_download(self: &Self, url: &QString, total_bytes: i64) -> bool;
+
+        /// Download progress: 0.0..=1.0 while downloading, 2.0 when ready, -1.0 on error.
+        #[qinvokable]
+        fn update_download_progress(self: &Self) -> f64;
+
+        /// Launches the downloaded installer.
+        #[qinvokable]
+        fn launch_update_installer(self: &Self) -> bool;
 
         /// Playback information over the video (Tab), from the model.
         #[qinvokable]

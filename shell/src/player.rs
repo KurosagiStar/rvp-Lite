@@ -12,7 +12,10 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI8, AtomicU32, AtomicU64, Ordering};
+
+static UPDATE_STATE: AtomicI8 = AtomicI8::new(0);
+static UPDATE_TOTAL: AtomicU64 = AtomicU64::new(0);
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::time::Instant;
 
@@ -3184,30 +3187,63 @@ impl qobject::Player {
         }
     }
 
-    pub(crate) fn install_update(&self, url: &QString) -> bool {
+    pub(crate) fn start_update_download(&self, url: &QString, total_bytes: i64) -> bool {
+        use std::sync::atomic::{AtomicI8, AtomicU64, Ordering};
         let _ = self;
         let url = url.to_string();
         if !url.starts_with("https://github.com/KurosagiStar/rvp-Lite/") {
             return false;
         }
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-            const DETACHED_PROCESS: u32 = 0x0000_0008;
-            let script = format!(
-                "timeout /t 1 /nobreak >nul & curl.exe -sSL -o \"%TEMP%\\rvp-lite-update.exe\" \"{url}\" && \"%TEMP%\\rvp-lite-update.exe\" /S && start \"\" \"%LOCALAPPDATA%\\Programs\\RVP\\rvp.exe\" & del /f /q \"%TEMP%\\rvp-lite-update.exe\""
-            );
-            let mut cmd = std::process::Command::new("cmd.exe");
-            cmd.args(["/C", &script]);
-            cmd.creation_flags(CREATE_NO_WINDOW | DETACHED_PROCESS);
-            cmd.spawn().is_ok()
+        let dest = std::env::temp_dir().join("rvp-lite-update.exe");
+        let _ = std::fs::remove_file(&dest);
+        UPDATE_TOTAL.store(u64::try_from(total_bytes).unwrap_or(0), Ordering::Relaxed);
+        UPDATE_STATE.store(1, Ordering::Relaxed);
+        std::thread::spawn(move || {
+            let mut cmd = std::process::Command::new("curl");
+            cmd.args(["-sSL", "-o"]);
+            cmd.arg(&dest);
+            cmd.arg(&url);
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+                cmd.creation_flags(CREATE_NO_WINDOW);
+            }
+            let ok = cmd.status().is_ok_and(|s| s.success())
+                && std::fs::metadata(&dest).is_ok_and(|m| m.len() > 1024);
+            UPDATE_STATE.store(if ok { 2 } else { -1 }, Ordering::Relaxed);
+        });
+        let _ = (AtomicI8::new(0), AtomicU64::new(0));
+        true
+    }
+
+    pub(crate) fn update_download_progress(&self) -> f64 {
+        use std::sync::atomic::Ordering;
+        let _ = self;
+        match UPDATE_STATE.load(Ordering::Relaxed) {
+            2 => 2.0,
+            -1 => -1.0,
+            1 => {
+                let total = UPDATE_TOTAL.load(Ordering::Relaxed);
+                let dest = std::env::temp_dir().join("rvp-lite-update.exe");
+                let cur = std::fs::metadata(&dest).map_or(0, |m| m.len());
+                if total > 0 {
+                    #[allow(clippy::cast_precision_loss)]
+                    {
+                        (cur as f64 / total as f64).clamp(0.0, 0.99)
+                    }
+                } else {
+                    0.0
+                }
+            }
+            _ => 0.0,
         }
-        #[cfg(not(windows))]
-        {
-            let _ = url;
-            false
-        }
+    }
+
+    pub(crate) fn launch_update_installer(&self) -> bool {
+        let _ = self;
+        let dest = std::env::temp_dir().join("rvp-lite-update.exe");
+        std::process::Command::new(&dest).spawn().is_ok()
     }
 
     pub(crate) fn mpv_osd(&self, text: &QString, milliseconds: i32) {

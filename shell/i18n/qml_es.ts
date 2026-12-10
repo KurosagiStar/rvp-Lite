@@ -40,8 +40,16 @@
             <translation>No se pudo leer la información de la versión.</translation>
         </message>
         <message>
-            <source>Downloading and installing update...</source>
-            <translation>Descargando e instalando actualización...</translation>
+            <source>Downloading update... %1%</source>
+            <translation>Descargando actualización... %1%</translation>
+        </message>
+        <message>
+            <source>Launching installer...</source>
+            <translation>Abriendo instalador...</translation>
+        </message>
+        <message>
+            <source>Download failed.</source>
+            <translation>Error al descargar.</translation>
         </message>
     </context>
     <context>
