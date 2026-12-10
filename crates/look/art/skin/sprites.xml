@@ -92,10 +92,10 @@
     <sprite name="btn-pause" kind="button" style="play" width="48" height="48" icon="pause" icon-size="20"/>
     <sprite name="btn-prev" kind="button" style="round" width="36" height="36" icon="previous" icon-size="18"/>
     <sprite name="btn-next" kind="button" style="round" width="36" height="36" icon="next" icon-size="18"/>
-    <sprite name="btn-audio" kind="button" style="toggle" width="56" height="24" text="AUDIO" size="8"/>
+    <sprite name="btn-audio" kind="button" style="toggle" width="68" height="24" icon="audio" icon-size="14" text="AUDIO" size="8"/>
     <sprite name="btn-repeat" kind="button" style="round" width="36" height="36" icon="repeat" icon-size="18"/>
     <sprite name="btn-shuffle" kind="button" style="round" width="36" height="36" icon="shuffle" icon-size="18"/>
-    <sprite name="btn-subtitles" kind="button" style="toggle" width="56" height="24" text="SUBS" size="8"/>
+    <sprite name="btn-subtitles" kind="button" style="toggle" width="68" height="24" icon="subtitles" icon-size="14" text="SUBS" size="8"/>
     <sprite name="btn-playlist" kind="button" style="round" width="36" height="36" icon="playlist" icon-size="18"/>
 
     <sprite name="cap-brightness" kind="caption" text="BRIGHTNESS" height="10" size="6" color="label"/>

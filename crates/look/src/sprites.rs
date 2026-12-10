@@ -705,15 +705,35 @@ impl Painter<'_> {
         } else {
             sprite.attr("icon")
         };
+        let has_both = icon_name.is_some() && sprite.attr("text").is_some();
         if let Some(name) = icon_name {
             let size = sprite.number("icon-size")?;
             let stroke = sprite.number_or("stroke", 2.0)?;
-            icon(out, name, area, size, stroke, content);
+            let icon_area = if has_both {
+                Area {
+                    left: area.left + 4.0,
+                    width: size + 4.0,
+                    ..area
+                }
+            } else {
+                area
+            };
+            icon(out, name, icon_area, size, stroke, content);
         }
         if let Some(text) = sprite.attr("text") {
             let size = sprite.number("size")?;
             let stroke = sprite.number_or("stroke", size * 0.17)?;
-            self.centred_text(text, area, size, stroke, content, out)?;
+            let text_area = if has_both {
+                let icon_size = sprite.number("icon-size")?;
+                Area {
+                    left: area.left + icon_size + 8.0,
+                    width: (area.width - icon_size - 10.0).max(1.0),
+                    ..area
+                }
+            } else {
+                area
+            };
+            self.centred_text(text, text_area, size, stroke, content, out)?;
         }
         Ok(())
     }

@@ -1497,16 +1497,23 @@ impl App {
             });
         }
         if kind == TrackKind::Audio {
-            if !items.is_empty() {
-                items.push(MenuItem::separator());
+            let mut track_items = std::mem::take(&mut items);
+            if track_items.is_empty() {
+                track_items.push(MenuItem {
+                    label: "Ninguno".to_owned(),
+                    ..MenuItem::default()
+                });
             }
+            track_items.push(MenuItem::separator());
             let (label, shortcut) = self.menu_entry(Action::LoadExternalAudio);
-            items.push(MenuItem {
+            track_items.push(MenuItem {
                 label,
                 shortcut,
                 command: Some(Command::Window(Action::LoadExternalAudio)),
                 ..MenuItem::default()
             });
+            items.extend(MenuItem::submenu("Pistas de audio", track_items));
+            items.push(MenuItem::separator());
             let (sync_label, sync_shortcut) =
                 self.menu_entry(Action::Audio(crate::audio::commands::AudioCommand::SyncDialog));
             items.push(MenuItem {
@@ -1517,6 +1524,7 @@ impl App {
                 ))),
                 ..MenuItem::default()
             });
+            items.extend(MenuItem::submenu("Modo de salida", self.speaker_choices()));
         }
         items
     }
@@ -1648,11 +1656,22 @@ impl App {
         crate::speakers::CHOICES
             .iter()
             .enumerate()
-            .map(|(index, choice)| MenuItem {
-                label: choice.label.to_owned(),
-                command: Some(Command::Speakers(index)),
-                checked: Some(self.settings.output_speakers == choice.value),
-                ..MenuItem::default()
+            .filter_map(|(index, choice)| {
+                let label = match choice.value {
+                    "same" => "Auto",
+                    "mono" => "Mono",
+                    "stereo" => "Stereo",
+                    "2.1" => "2.1",
+                    "5.1" => "5.1 Surround",
+                    "7.1" => "7.1 Surround",
+                    _ => return None,
+                };
+                Some(MenuItem {
+                    label: label.to_owned(),
+                    command: Some(Command::Speakers(index)),
+                    checked: Some(self.settings.output_speakers == choice.value),
+                    ..MenuItem::default()
+                })
             })
             .collect()
     }
