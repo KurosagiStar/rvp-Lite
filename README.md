@@ -2,9 +2,25 @@
   <img src="crates/look/art/logo/icon.svg" width="112" alt="RVP's logo">
 </p>
 
-<h1 align="center">RVP</h1>
+<h1 align="center">RVP Lite</h1>
 
-<p align="center"><b>A PotPlayer-style video player for Linux and Windows</b></p>
+<p align="center"><b>A minimalist, streamlined fork of <a href="https://github.com/woffko/rvp">woffko/rvp</a> for Windows</b></p>
+
+![RVP Lite interface](docs/images/rvp-lite.png)
+
+## Differences from upstream RVP
+
+- **Clean bottom bar:** Added **Shuffle** and **Repeat** buttons around the transport controls, rectangular **AUDIO** and **SUBS** buttons with icons + text, and removed technical codec/bitrate/Hz clutter and the `INFO`/`EQ`/`VIDEO`/`PANEL` toggles.
+- **Improved Audio & Subtitle menus:** Audio tracks grouped under **Pistas de audio** (with **Load External Audio...** and `Ninguno` fallback), **Adjust Audio Sync...**, and a simplified **Modo de salida** submenu (`Mono`, `Stereo`, `2.1`, `5.1 Surround`, `7.1 Surround`). Subtitles button always opens the menu even without tracks, with quick access to **Load Subtitle...** and **Subtitle Settings...**.
+- **Minimalist UI & defaults:** Simplified right-click context menu and 5-section Settings window (`General`, `Playback`, `Audio`, `Video`, `Subtitles`). Starts empty (does not auto-reopen last video) with the playlist closed by default.
+- **Full Windows Dark Mode:** Uses Qt `Fusion` style and explicit dark menus so Settings and menus stay dark even after opening native file dialogs.
+- **Installer & Auto-Updater:** Windows NSIS installer with selectable file associations (`Associate video and audio files`) and one-click silent auto-updates from **About → Check for Updates → Install Update**.
+
+Download the latest Windows installer or portable ZIP from [Releases](https://github.com/KurosagiStar/rvp-Lite/releases/latest).
+
+---
+
+<h2 align="center">About upstream RVP</h2>
 
 ![RVP playing a video in its own skin, RVP Default, with the playlist beside it](docs/images/player.webp)
 
