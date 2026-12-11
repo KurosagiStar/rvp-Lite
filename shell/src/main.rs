@@ -71,6 +71,9 @@ fn main() {
     if std::env::var_os("QT_QUICK_CONTROLS_STYLE").is_none() {
         ffi::bridge::rvp_set_env("QT_QUICK_CONTROLS_STYLE", "Fusion");
     }
+    if cfg!(windows) && settings.render.renderer.native_window() {
+        ffi::bridge::rvp_set_env("RVP_NATIVE_D3D11", "1");
+    }
     ffi::bridge::rvp_setup_graphics();
     let mut app = QGuiApplication::new();
     metrics::mark("gui_application_ms");

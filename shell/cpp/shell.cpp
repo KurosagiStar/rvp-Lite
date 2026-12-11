@@ -658,6 +658,12 @@ void Tools::set_app_font(const QString &family, int points) const
 
 void rvp_setup_graphics()
 {
+#ifdef Q_OS_WIN
+    if (qEnvironmentVariable("RVP_NATIVE_D3D11") == QLatin1String("1")) {
+        QQuickWindow::setGraphicsApi(QSGRendererInterface::Direct3D11);
+        return;
+    }
+#endif
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
 #ifdef Q_OS_LINUX
     // Desktop OpenGL, as GLX (X11, XWayland) and WGL give it anyway: on
