@@ -24,6 +24,7 @@
 				<Button Tooltip='Next file< >30 seconds forward' CmdID='ID_PROCESS_NEXT' AltCmdID='ID_PLAYBACK_30SEC_FORW' Left='64' Top='32' Width='36' Height='36' HoriCenter='1' ImageLeft='{btn-next.x}' ImageTop='{btn-next.y}' />
 				<Button Tooltip='Repeat playback' CmdID='ID_PLAYBACK_REPEAT' DownFlag='1' Left='108' Top='32' Width='36' Height='36' HoriCenter='1' ImageLeft='{btn-repeat.x}' ImageTop='{btn-repeat.y}' VisParentMinWidth='540' />
 
+				<Button Tooltip='RTX Video Super Resolution' CmdID='ID_VIDEO_RTX_VSR' DownFlag='1' Left='-252' Top='38' Width='44' Height='24' ImageLeft='{btn-rtx.x}' ImageTop='{btn-rtx.y}' VisParentMinWidth='580' />
 				<Button Tooltip='Audio track< >Audio processing' CmdID='ID_AUDIO_SELECT_MENU' AltCmdID='CMD_POPUP_USER_MENU' AltUserMenuName='AudioFLMenu' Left='-200' Top='38' Width='68' Height='24' ImageLeft='{btn-audio.x}' ImageTop='{btn-audio.y}' VisParentMinWidth='520' />
 				<Button Tooltip='Subtitle track< >Subtitles on/off' CmdID='CMD_POPUPMENU_CAPTION_LANG' AltCmdID='ID_CAPTION_VISIBLE' Left='-124' Top='38' Width='68' Height='24' ImageLeft='{btn-subtitles.x}' ImageTop='{btn-subtitles.y}' VisParentMinWidth='400' />
 				<Button Tooltip='Playlist on/off< >Separate playlist' CmdID='ID_PLAYLIST_WINDOW' AltCmdID='CMD_ATTACH_PLAYLIST' Left='-48' Top='32' Width='36' Height='36' ImageLeft='{btn-playlist.x}' ImageTop='{btn-playlist.y}' VisParentMinWidth='315' />

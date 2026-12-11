@@ -393,6 +393,8 @@ pub enum RenderToggle {
     ToneMapping,
     /// Enable SMPTE ST 2086 HDR Correction: the mastering metadata.
     Metadata,
+    /// Toggle NVIDIA RTX Video Super Resolution (switches renderer to D3D11 if needed).
+    RtxSuperResolution,
 }
 
 impl App {
@@ -450,6 +452,31 @@ impl App {
                 render.hdr_metadata = !render.hdr_metadata;
                 ("HDR mastering metadata (ST 2086)", render.hdr_metadata)
             }
+            RenderToggle::RtxSuperResolution => {
+                let enable = render.super_resolution != "nvidia";
+                render.super_resolution = if enable {
+                    "nvidia".to_owned()
+                } else {
+                    "off".to_owned()
+                };
+                let switched = enable && render.renderer != Renderer::Direct3d11;
+                if switched {
+                    render.renderer = Renderer::Direct3d11;
+                }
+                self.save_settings();
+                self.apply_render(engine);
+                drop(self.apply_picture_settings(engine));
+                drop(self.apply_video_filters(engine));
+                if switched {
+                    return UiRequest::Osd(
+                        "RTX Video Super Resolution: on (restart RVP for Direct3D 11)".to_owned(),
+                    );
+                }
+                return UiRequest::Osd(format!(
+                    "RTX Video Super Resolution: {}",
+                    if enable { "on" } else { "off" }
+                ));
+            }
         };
         self.save_settings();
         self.apply_render(engine);
@@ -463,6 +490,7 @@ impl App {
             RenderToggle::Icc => render.icc,
             RenderToggle::ToneMapping => render.tone_mapping_on,
             RenderToggle::Metadata => render.hdr_metadata,
+            RenderToggle::RtxSuperResolution => render.super_resolution == "nvidia",
         }
     }
 }

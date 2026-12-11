@@ -3396,5 +3396,9 @@
             <source>7.1 Surround</source>
             <translation>7.1 Envolvente</translation>
         </message>
+        <message>
+            <source>RTX Video Super Resolution</source>
+            <translation>RTX Super Resolución de Video</translation>
+        </message>
     </context>
 </TS>

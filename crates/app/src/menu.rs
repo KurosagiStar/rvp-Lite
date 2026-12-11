@@ -792,6 +792,10 @@ impl App {
                 entry(Action::Zoom(crate::action::Zoom::Reset)),
                 MenuItem::separator(),
                 entry(Action::Rotate(crate::video::Rotation::Cycle)),
+                MenuItem::separator(),
+                entry(Action::Render(
+                    crate::render::RenderToggle::RtxSuperResolution,
+                )),
             ],
         ));
         items.extend(MenuItem::submenu(

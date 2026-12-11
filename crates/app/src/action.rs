@@ -4446,6 +4446,14 @@ pub const ACTIONS: &[ActionInfo] = &[
         &[],
     ),
     info(
+        Action::Render(crate::render::RenderToggle::RtxSuperResolution),
+        "rtx-super-resolution",
+        "RTX Video Super Resolution",
+        None,
+        &[],
+        &["ID_VIDEO_RTX_VSR"],
+    ),
+    info(
         Action::Shaders(ShaderCommand::Reload),
         "shaders-reload",
         "Reload Pixel Shader list",
