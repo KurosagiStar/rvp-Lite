@@ -557,6 +557,25 @@ void Tools::set_window_mask(QWindow *window, const QString &polygons, double sca
     window->setMask(region);
 }
 
+void Tools::set_borderless_fullscreen(QWindow *window) const
+{
+#ifdef Q_OS_WIN
+    if (window == nullptr)
+        return;
+    HWND hwnd = reinterpret_cast<HWND>(window->winId());
+    if (hwnd == nullptr)
+        return;
+    LONG_PTR style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+    if ((style & WS_BORDER) == 0) {
+        SetWindowLongPtrW(hwnd, GWL_STYLE, style | WS_BORDER);
+        SetWindowPos(hwnd, nullptr, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    }
+#else
+    Q_UNUSED(window);
+#endif
+}
+
 void Tools::set_window_mask_rects(QWindow *window, const QString &rects, double scale) const
 {
     if (window == nullptr)

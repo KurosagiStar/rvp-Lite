@@ -116,6 +116,8 @@ public:
     // A window's shape from rectangles "x,y,w,h;..." (M9: VLC's windows,
     // their drawn pixels), scaled; empty: rectangular.
     Q_INVOKABLE void set_window_mask_rects(QWindow *window, const QString &rects, double scale) const;
+    // Keeps a fullscreen window in DWM borderless mode on Windows (avoids Exclusive Fullscreen).
+    Q_INVOKABLE void set_borderless_fullscreen(QWindow *window) const;
     // Shows a file in the system's file manager: selected in Explorer on
     // Windows, its folder elsewhere.
     Q_INVOKABLE bool show_file(const QString &path) const;

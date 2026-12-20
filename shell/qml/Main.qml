@@ -333,7 +333,11 @@ Window {
         player.window_state(root.visibility === Window.Maximized, root.active)
         player.confine_cursor(root.isFullscreen && root.active)
     }
-    onIsFullscreenChanged: player.confine_cursor(root.isFullscreen && root.active)
+    onIsFullscreenChanged: {
+        player.confine_cursor(root.isFullscreen && root.active)
+        if (root.isFullscreen)
+            Tools.set_borderless_fullscreen(root)
+    }
     onXChanged: {
         geometryTimer.restart()
         snapTimer.restart()
