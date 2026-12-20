@@ -81,7 +81,9 @@ Window {
     property bool logGeometry: false
     property bool closing: false
     property bool pointerIdle: false
-    readonly property bool isFullscreen: visibility === Window.FullScreen
+    property bool borderlessFullscreen: false
+    property var savedBeforeFs: null
+    readonly property bool isFullscreen: borderlessFullscreen || visibility === Window.FullScreen
     // Whether this window's menus and tooltips are drawn in it rather than
     // in windows of their own. A window drawn with OpenGL that covers its
     // screen gets the screen to itself from Windows' drivers, and a popup
@@ -333,11 +335,7 @@ Window {
         player.window_state(root.visibility === Window.Maximized, root.active)
         player.confine_cursor(root.isFullscreen && root.active)
     }
-    onIsFullscreenChanged: {
-        player.confine_cursor(root.isFullscreen && root.active)
-        if (root.isFullscreen)
-            Tools.set_borderless_fullscreen(root)
-    }
+    onIsFullscreenChanged: player.confine_cursor(root.isFullscreen && root.active)
     onXChanged: {
         geometryTimer.restart()
         snapTimer.restart()
@@ -820,6 +818,37 @@ Window {
         stateCheck.restart()
     }
     function applyVisibility() {
+        if (Qt.platform.os === "windows") {
+            if (root.desiredVisibility === Window.FullScreen) {
+                if (!root.borderlessFullscreen) {
+                    root.savedBeforeFs = { x: root.x, y: root.y, width: root.width, height: root.height, maximized: root.visibility === Window.Maximized }
+                    if (root.visibility === Window.Maximized)
+                        root.showNormal()
+                    root.borderlessFullscreen = true
+                    root.x = root.screen.virtualX
+                    root.y = root.screen.virtualY
+                    root.width = root.screen.width
+                    root.height = root.screen.height + 1
+                    player.window_fullscreen(true)
+                }
+                return
+            } else if (root.borderlessFullscreen) {
+                root.borderlessFullscreen = false
+                player.window_fullscreen(false)
+                if (root.savedBeforeFs) {
+                    if (root.savedBeforeFs.maximized) {
+                        root.showMaximized()
+                    } else {
+                        root.x = root.savedBeforeFs.x
+                        root.y = root.savedBeforeFs.y
+                        root.width = root.savedBeforeFs.width
+                        root.height = root.savedBeforeFs.height
+                    }
+                    root.savedBeforeFs = null
+                }
+                return
+            }
+        }
         if (root.visibility === root.desiredVisibility)
             return
         if (root.desiredVisibility === Window.FullScreen)
