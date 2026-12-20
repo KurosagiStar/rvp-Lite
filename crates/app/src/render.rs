@@ -307,6 +307,7 @@ impl RenderSettings {
         }
         vec![
             ("gpu-context", "d3d11".to_owned()),
+            ("d3d11-flip", "no".to_owned()),
             ("target-colorspace-hint", self.colorspace_hint().to_owned()),
             (
                 "d3d11-output-format",
@@ -459,18 +460,25 @@ impl App {
                 } else {
                     "off".to_owned()
                 };
-                let switched = enable && render.renderer != Renderer::Direct3d11;
+                let target_renderer = if enable {
+                    Renderer::Direct3d11
+                } else {
+                    Renderer::OpenGl
+                };
+                let switched = render.renderer != target_renderer;
                 if switched {
-                    render.renderer = Renderer::Direct3d11;
+                    render.renderer = target_renderer;
                 }
                 self.save_settings();
                 self.apply_render(engine);
                 drop(self.apply_picture_settings(engine));
                 drop(self.apply_video_filters(engine));
                 if switched {
-                    return UiRequest::Osd(
-                        "RTX Video Super Resolution: on (restart RVP for Direct3D 11)".to_owned(),
-                    );
+                    return UiRequest::Osd(if enable {
+                        "RTX Video Super Resolution: on (restart RVP for Direct3D 11)".to_owned()
+                    } else {
+                        "RTX Video Super Resolution: off (restart RVP for OpenGL)".to_owned()
+                    });
                 }
                 return UiRequest::Osd(format!(
                     "RTX Video Super Resolution: {}",
